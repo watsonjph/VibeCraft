@@ -71,8 +71,9 @@ interrupting, and behaviour on an API key instead of a subscription.
 
 `--setting-sources ""` keeps the user's own hooks, plugins and project settings out of the
 run. Without it, whatever the user has configured for Claude Code runs inside every agent.
-Agents run this way by default. Inheriting the user's settings will be an option the player
-turns on (`P5-CONFIG-6`). The fixtures are recorded without them so they are reproducible.
+Agents will run this way by default (`P1-AGENT-6`). Inheriting the user's settings will be an
+option the player turns on (`P5-CONFIG-6`). The fixtures are recorded without them so they
+are reproducible.
 
 `--bare` is not usable for subscription logins: it reads no stored login at all.
 `--restricted` removes the command-running tools and confines file tools to the working
