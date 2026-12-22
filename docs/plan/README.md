@@ -62,7 +62,7 @@ Agents must be interactive, fast and compliant. These are checked, not hoped for
 | Fast | Agent output appears in game within 250 ms of the CLI printing it | `P1-NET-7` |
 | Fast | Eight streaming agents cost under 1 ms of server tick time on average | `P2-DISPLAY-2`, `P8-QA-3` |
 | Fast | No model call where code can decide; nothing re-read that was already summarised | `P3-ORCH-22`, `P3-ORCH-23` |
-| Compliant | Limits are enforced by code and CLI permissions, never by prompt wording alone | `P3-ORCH-21`, `P9-WORLD-19` to `24` |
+| Compliant | Limits are enforced by code and CLI permissions, never by prompt wording alone | `P3-ORCH-21`, `P9-RULES-1` to `6` |
 | Compliant | No task reaches Review without passing the gate (scope, repo untouched, checks run) | `P3-ORCH-24`, `P3-ORCH-25` |
 | Compliant | Spending never passes a limit the user set by more than one agent step, and the user is warned before it gets there | `P3-BUDGET-6`, `P3-BUDGET-7` |
 | Compliant | Only each provider's official command-line interface, under the user's own login | `P1-AGENT-1`, `P8-DOCS-8` |
@@ -76,7 +76,7 @@ Agents must be interactive, fast and compliant. These are checked, not hoped for
 | 2 | [The studio](phase-2-studio.md) | NPC, desk, live monitor in the world | 1 |
 | 3 | [Orchestration](phase-3-orchestration.md) | Team modes (auto, solo, lead, peer), task wall, parallel workers, questions, budgets and cost warnings | 2 |
 | 4 | [Review and merge](phase-4-review-merge.md) | Diff screen, Merge / Request changes / Discard | 3 |
-| 5 | [Models and identity](phase-5-models-identity.md) | Codex and opencode adapters, agent customisation | 1 (adapters), 3 (UI) |
+| 5 | [Models and identity](phase-5-models-identity.md) | Codex, Gemini and opencode adapters, guided setup, agent customisation | 1 (adapters), 3 (UI) |
 | 6 | [Lifecycle](phase-6-lifecycle.md) | Catch-up summary, crash recovery, many projects | 4 |
 | 7 | [Friends on a server](phase-7-multiplayer.md) | Shared access with warning, allowlist, budgets | 4 |
 | 8 | [Release](phase-8-release.md) | README, CI, Modrinth | 4, ideally 5 to 7 |

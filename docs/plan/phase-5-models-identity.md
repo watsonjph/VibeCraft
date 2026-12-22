@@ -9,7 +9,9 @@ and can start early; the UI half needs phase 3.
 2. Each agent has a name, skin, personality and model set from an in-game screen, saved as
    a preset usable in any world.
 3. A setup screen shows which CLIs are installed, their versions and whether they are
-   logged in.
+   logged in, and can install a missing one after the player confirms.
+4. Setup asks, for each of Claude, OpenAI and Gemini, whether agents inherit the user's own
+   CLI settings. The answer is no until the player says yes, and can be changed later.
 
 ## AGENT: more adapters
 
@@ -29,6 +31,21 @@ and can start early; the UI half needs phase 3.
       free-text model id field.
 - [ ] `P5-AGENT-8` Minimum supported version per adapter; an older CLI gives a clear
       "update needed" error.
+- [ ] `P5-AGENT-9` **verify** Gemini: which official Google CLI to support, its headless
+      mode, JSON event output, permission flags, MCP registration and session resume.
+      Record a fixture.
+- [ ] `P5-AGENT-10` Gemini adapter and its fixture test.
+- [ ] `P5-AGENT-11` **verify** for each CLI how to run with and without the user's own
+      settings, hooks and plugins, while keeping its login. Known for Claude Code:
+      `--setting-sources ""` leaves them out. Check that our denials (such as `git push`)
+      still win when settings are inherited; if they do not, that CLI does not get the
+      option.
+- [ ] `P5-AGENT-12` `AdapterInstaller`: installs a missing CLI with the provider's official
+      install command, from a fixed list in code (**verify** each per operating system).
+      Never runs a command sent by the game. Streams output, reports failure with the
+      command to run by hand, then probes again. Login stays with the user.
+- [ ] `P5-AGENT-13` Tests: launch arguments with inheritance off and on for each adapter;
+      the installer refuses an adapter id that is not in its list.
 
 ## CONFIG: presets and keys
 
@@ -42,6 +59,8 @@ and can start early; the UI half needs phase 3.
 - [ ] `P5-CONFIG-4` Redaction: any configured key value is masked in events, logs and error
       messages before they are written.
 - [ ] `P5-CONFIG-5` Tests: redaction; a preset round-trip; keys absent from every reply.
+- [ ] `P5-CONFIG-6` `inheritSettings` per adapter in `config.json`, default `false`. Applies
+      to runs started after the change. needs: `P5-AGENT-11`
 
 ## ORCH
 
@@ -66,10 +85,16 @@ and can start early; the UI half needs phase 3.
 - [ ] `P5-SCREEN-2` `TeamScreen`: list of presets, assign to desks, mark the lead.
 - [ ] `P5-SCREEN-3` `SetupScreen`: one row per adapter with installed, version, logged in,
       and the command to run to fix it. Opened automatically the first time `/vibe` is used
-      with nothing configured.
+      with nothing configured. A missing CLI has an Install button that shows the exact
+      command and runs it only after the player confirms. On a dedicated server the button
+      is disabled; CLIs are installed on the host machine. needs: `P5-AGENT-12`
 - [ ] `P5-SCREEN-4` Key entry field that masks input and sends over the local connection
       only. On a dedicated server, key entry from the game is disabled; keys are set on the
       host machine.
+- [ ] `P5-SCREEN-5` First-time setup asks "Use my own settings, hooks and plugins?" for each
+      of Claude, OpenAI and Gemini, with No preselected and one line on what Yes means: the
+      user's hooks run inside every agent. The same switches stay on `SetupScreen`.
+      needs: `P5-CONFIG-6`
 - [ ] `P5-PACKET-1` Payloads for presets, probes and settings; all owner-only.
 
 ## Things to consider
