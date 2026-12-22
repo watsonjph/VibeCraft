@@ -76,7 +76,7 @@ Agents must be interactive, fast and compliant. These are checked, not hoped for
 | 2 | [The studio](phase-2-studio.md) | NPC, desk, live monitor in the world | 1 |
 | 3 | [Orchestration](phase-3-orchestration.md) | Team modes (auto, solo, lead, peer), task wall, parallel workers, questions, budgets and cost warnings | 2 |
 | 4 | [Review and merge](phase-4-review-merge.md) | Diff screen, Merge / Request changes / Discard | 3 |
-| 5 | [Models and identity](phase-5-models-identity.md) | Codex and opencode adapters, agent customisation | 1 (adapters), 3 (UI) |
+| 5 | [Models and identity](phase-5-models-identity.md) | Codex, Gemini and opencode adapters, guided setup, agent customisation | 1 (adapters), 3 (UI) |
 | 6 | [Lifecycle](phase-6-lifecycle.md) | Catch-up summary, crash recovery, many projects | 4 |
 | 7 | [Friends on a server](phase-7-multiplayer.md) | Shared access with warning, allowlist, budgets | 4 |
 | 8 | [Release](phase-8-release.md) | README, CI, Modrinth | 4, ideally 5 to 7 |

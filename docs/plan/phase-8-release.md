@@ -12,8 +12,8 @@ Make it installable and understandable by someone who has never seen the repo.
 
 - [ ] `P8-DOCS-1` README: what it is, a short demo clip or screenshots, requirements
       (Minecraft and Fabric versions, git, at least one agent CLI).
-- [ ] `P8-DOCS-2` Setup per provider: Claude Code, Codex, opencode with OpenRouter. Each
-      ends with "the setup screen shows a green row".
+- [ ] `P8-DOCS-2` Setup per provider: Claude Code, Codex, Gemini, opencode with
+      OpenRouter. Each ends with "the setup screen shows a green row".
 - [ ] `P8-DOCS-3` Safety model, stated plainly: what runs on your machine, where state
       lives, what "nothing touches your branch" and "never pushed" mean and their limits,
       what is logged.

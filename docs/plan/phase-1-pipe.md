@@ -103,7 +103,8 @@ events back in chat, and replay after a restart. No entities or screens yet.
 - [ ] `P1-AGENT-5` Cancel kills the whole process tree (`ProcessHandle.descendants`), then
       the root. On Windows resolve `.cmd` shims and launch through `cmd /c`.
 - [ ] `P1-AGENT-6` `ClaudeCodeAdapter` mapping stream lines to `agent.read`, `agent.edit`,
-      `agent.command`, `agent.message`, `usage`.
+      `agent.command`, `agent.message`, `usage`. Runs without the user's own Claude Code
+      settings, hooks and plugins; the option to inherit them is `P5-CONFIG-6`.
 - [ ] `P1-AGENT-7` CLI missing or not logged in yields one `error` event with a message the
       player can act on.
 - [ ] `P1-AGENT-8` Tests: adapter against the fixture produces the expected event list;
