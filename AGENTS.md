@@ -12,7 +12,7 @@ them and put the task id (for example `P1-LOG-2`) in the commit message.
 ./gradlew build        # compile and package to build/libs/
 ./gradlew runClient    # launch a dev Minecraft client with the mod
 ./gradlew runServer    # launch a dev dedicated server
-./gradlew test         # once tests exist (JUnit arrives in phase 1)
+./gradlew test         # JUnit tests for the daemon
 ```
 
 Gradle downloads JDK 25 itself (`gradle/gradle-daemon-jvm.properties` and the toolchain in
