@@ -20,6 +20,8 @@ import java.util.concurrent.Future;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class EventLogTest {
 	@TempDir
@@ -78,13 +80,14 @@ class EventLogTest {
 		}
 	}
 
-	@Test
-	void refusesAFileThatIsNotAnEventLog() throws IOException {
+	@ParameterizedTest
+	@ValueSource(strings = {"my notes\n", "my notes", "line one\nline two", "{\"t\":\"hello\""})
+	void refusesAFileThatIsNotAnEventLogAndLeavesItAlone(String content) throws IOException {
 		Files.createDirectories(file("g1").getParent());
-		Files.writeString(file("g1"), "my notes\n");
+		Files.writeString(file("g1"), content);
 
 		assertThrows(IOException.class, () -> open("g1"));
-		assertEquals("my notes\n", Files.readString(file("g1")));
+		assertEquals(content, Files.readString(file("g1")));
 	}
 
 	@Test

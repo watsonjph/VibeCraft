@@ -20,6 +20,8 @@ import java.util.function.Consumer;
  */
 public final class EventLog implements AutoCloseable {
 	private static final int TAIL_CHUNK = 8192;
+	/** How {@link Codec} starts every event, so a torn only line can be told from another file. */
+	private static final String LINE_START = "{\"t\":\"event\",";
 
 	private final String goal;
 	private final Path path;
@@ -34,7 +36,7 @@ public final class EventLog implements AutoCloseable {
 		this.file = file;
 	}
 
-	/** Opens or creates the log. An unfinished last line, left by a crash, is removed. */
+	/** An unfinished last line, left by a crash, is removed. */
 	public static EventLog open(String goal, Path path) throws IOException {
 		Files.createDirectories(path.getParent());
 		EventLog log = new EventLog(goal, path, new RandomAccessFile(path.toFile(), "rw"));
@@ -92,16 +94,24 @@ public final class EventLog implements AutoCloseable {
 
 	private void recover() throws IOException {
 		end = afterLastNewline(file.length());
+		if (end == 0) {
+			String head = read(0, Math.min(file.length(), LINE_START.length()));
+			if (!LINE_START.startsWith(head)) throw notAnEvent();
+		} else {
+			long start = afterLastNewline(end - 1);
+			lastSeq = parse(read(start, end - 1 - start)).seq();
+		}
+		// Only now that the file is known to be an event log: this destroys what it cuts off.
 		file.setLength(end);
-		if (end == 0) return;
-		long start = afterLastNewline(end - 1);
-		byte[] line = new byte[Math.toIntExact(end - 1 - start)];
-		file.seek(start);
-		file.readFully(line);
-		lastSeq = parse(new String(line, StandardCharsets.UTF_8)).seq();
 	}
 
-	/** The position after the last newline in the first {@code length} bytes, or 0. */
+	private String read(long start, long length) throws IOException {
+		byte[] bytes = new byte[Math.toIntExact(length)];
+		file.seek(start);
+		file.readFully(bytes);
+		return new String(bytes, StandardCharsets.UTF_8);
+	}
+
 	private long afterLastNewline(long length) throws IOException {
 		byte[] chunk = new byte[TAIL_CHUNK];
 		while (length > 0) {
@@ -122,6 +132,10 @@ public final class EventLog implements AutoCloseable {
 		} catch (JsonParseException e) {
 			// reported below
 		}
-		throw new IOException(path + " contains a line that is not an event");
+		throw notAnEvent();
+	}
+
+	private IOException notAnEvent() {
+		return new IOException(path + " contains a line that is not an event");
 	}
 }
