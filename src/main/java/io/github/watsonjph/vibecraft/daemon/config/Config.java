@@ -11,8 +11,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * The settings in config.json.
- *
  * @param claudeCommand path of the Claude Code CLI, or null to find it on the PATH
  */
 public record Config(String claudeCommand, int maxEventLineBytes) {

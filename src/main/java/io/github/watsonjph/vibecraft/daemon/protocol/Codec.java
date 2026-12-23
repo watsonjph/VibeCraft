@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
-/** Turns a {@link Message} into one line of JSON and back. */
 public final class Codec {
 	private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 

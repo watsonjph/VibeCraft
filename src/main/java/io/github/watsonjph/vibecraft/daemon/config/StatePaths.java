@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.time.YearMonth;
 import java.util.regex.Pattern;
 
-/** Where everything lives in the state directory. The layout is in docs/plan/modules.md. */
+/** The layout is in docs/plan/modules.md. */
 public record StatePaths(Path root) {
 	public static final String HOME_PROPERTY = "vibecraft.home";
 

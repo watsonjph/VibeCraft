@@ -44,7 +44,6 @@ public sealed interface Message {
 		}
 	}
 
-	/** {@code error} and {@code data} may be null. */
 	record Reply(String id, boolean ok, String error, JsonElement data) implements Message {
 		public Reply {
 			Objects.requireNonNull(id);
@@ -52,7 +51,7 @@ public sealed interface Message {
 	}
 
 	/**
-	 * One event log entry. {@code type} stays a string so a type this version does not know is
+	 * {@code type} stays a string so a type this version does not know is
 	 * kept as it is. {@code ts} is epoch milliseconds. {@code task} and {@code agent} may be null.
 	 */
 	record Event(String goal, long seq, long ts, String type, String task, String agent, JsonObject data)

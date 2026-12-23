@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A throwaway git repository with one commit. Every git test uses one of these. */
+/** Every git test uses one of these. */
 public record TempRepo(Path dir) {
 	public static TempRepo create(Path dir) throws IOException, InterruptedException {
 		Files.createDirectories(dir);
