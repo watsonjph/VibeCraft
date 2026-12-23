@@ -8,10 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,6 +64,21 @@ class ConfigTest {
 			assertTrue(owner.endsWith("\\" + System.getProperty("user.name")), owner);
 		} else {
 			assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+		}
+	}
+
+	@Test
+	void tokenIsNotWrittenWhereItCannotBeProtected() throws IOException {
+		// A zip file system has neither POSIX permissions nor ACLs, like a FAT drive.
+		try (FileSystem zip = FileSystems.newFileSystem(dir.resolve("state.zip"), Map.of("create", "true"))) {
+			Path state = zip.getPath("/state");
+
+			IOException error = assertThrows(IOException.class, () -> Token.loadOrCreate(state.resolve("token")));
+
+			assertTrue(error.getMessage().contains("cannot be restricted"), error::toString);
+			try (Stream<Path> files = Files.list(state)) {
+				assertEquals(0, files.count());
+			}
 		}
 	}
 

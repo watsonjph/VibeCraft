@@ -34,11 +34,24 @@ public final class Token {
 		Files.createDirectories(file.getParent());
 		Path temp = file.resolveSibling(file.getFileName() + ".tmp");
 		Files.deleteIfExists(temp);
-		// Restricted from creation, so the secret is never readable by others even briefly.
+		// Created restricted, not restricted afterwards, so there is no window in which others can open it.
 		Files.createFile(temp, ownerOnly(file));
+		if (!isOwnerOnly(temp)) {
+			Files.delete(temp);
+			throw new IOException(file + " cannot be restricted to its owner on this drive;"
+					+ " move the state directory to one that supports file permissions");
+		}
 		Files.writeString(temp, token);
 		Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE);
 		return token;
+	}
+
+	/** Some drives (FAT, WSL and network mounts) accept the restriction and silently ignore it. */
+	private static boolean isOwnerOnly(Path file) throws IOException {
+		if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+			return PosixFilePermissions.toString(Files.getPosixFilePermissions(file)).equals("rw-------");
+		}
+		return Files.getFileStore(file).supportsFileAttributeView("acl");
 	}
 
 	private static FileAttribute<?>[] ownerOnly(Path file) throws IOException {
