@@ -13,38 +13,38 @@ events back in chat, and replay after a restart. No entities or screens yet.
 
 ## TEST: test setup
 
-- [ ] `P1-TEST-1` Add JUnit 5 to `build.gradle` for the main source set; `./gradlew test`
+- [x] `P1-TEST-1` Add JUnit 5 to `build.gradle` for the main source set; `./gradlew test`
       runs.
-- [ ] `P1-TEST-2` Helper that creates a throwaway git repo in a temp directory with one
+- [x] `P1-TEST-2` Helper that creates a throwaway git repo in a temp directory with one
       commit. All git tests use it; none touch the working repo.
 
 ## PROTO: protocol records
 
-- [ ] `P1-PROTO-1` Records for `hello`, `welcome`, `cmd`, `reply`, `event`, `replay.done` as
+- [x] `P1-PROTO-1` Records for `hello`, `welcome`, `cmd`, `reply`, `event`, `replay.done` as
       in [modules.md](modules.md); `PROTOCOL_VERSION = 1`.
-- [ ] `P1-PROTO-2` Codec: object to one JSON line and back. Unknown fields are ignored and
+- [x] `P1-PROTO-2` Codec: object to one JSON line and back. Unknown fields are ignored and
       unknown event types are kept as raw data, so an older mod survives a newer daemon.
-- [ ] `P1-PROTO-3` Test: round-trip every record; a line with an unknown type does not
+- [x] `P1-PROTO-3` Test: round-trip every record; a line with an unknown type does not
       throw.
 
 ## CONFIG: state directory
 
-- [ ] `P1-CONFIG-1` `StatePaths`: resolves `~/.vibecraft/` and every path in the layout;
+- [x] `P1-CONFIG-1` `StatePaths`: resolves `~/.vibecraft/` and every path in the layout;
       overridable with a system property so tests use a temp directory.
-- [ ] `P1-CONFIG-2` Token: create 32 random bytes on first run, restrict the file to the
+- [x] `P1-CONFIG-2` Token: create 32 random bytes on first run, restrict the file to the
       owner (POSIX permissions where supported, ACL on Windows), read on later runs.
-- [ ] `P1-CONFIG-3` `config.json` load with defaults when missing; unknown keys preserved on
+- [x] `P1-CONFIG-3` `config.json` load with defaults when missing; unknown keys preserved on
       save. Phase 1 keys: `claudeCommand` (path override), `maxEventLineBytes`.
 
 ## LOG: event log
 
-- [ ] `P1-LOG-1` `EventLog.append(goal, event)` assigns the next seq, writes one line,
-      flushes. One writer thread per goal file.
-- [ ] `P1-LOG-2` `EventLog.replay(goal, afterSeq, consumer)` streams lines after a seq
+- [x] `P1-LOG-1` One `EventLog` per goal. `append` assigns the next seq and writes one line
+      to the operating system before returning. A lock allows one writer at a time.
+- [x] `P1-LOG-2` `EventLog.replay(afterSeq, consumer)` streams lines after a seq
       without loading the file into memory.
-- [ ] `P1-LOG-3` On open, recover the last seq by reading the tail; a torn final line (crash
+- [x] `P1-LOG-3` On open, recover the last seq by reading the tail; a torn final line (crash
       mid-write) is dropped, not fatal.
-- [ ] `P1-LOG-4` Tests: append then replay from 0 and from the middle; torn last line;
+- [x] `P1-LOG-4` Tests: append then replay from 0 and from the middle; torn last line;
       two goals do not share sequence numbers.
 
 ## NET: socket server
@@ -131,7 +131,10 @@ events back in chat, and replay after a restart. No entities or screens yet.
 - [ ] `P1-BRIDGE-1` `DaemonLauncher`: if `daemon.port` is missing or connection refused,
       start `java -cp <mod jar><sep><gson jar> ...DaemonMain` using the JVM binary of the
       current process, detached, with output redirected to the log. Jar locations come from
-      each class's code source, which also works in the dev environment.
+      each class's code source, which also works in the dev environment. On Windows, start
+      it with the WMI call `Win32_Process.Create`, not as a child process (see "Things to
+      consider"). Set the working directory, because WMI's default is a system folder. The
+      daemon must open its own log file, because WMI cannot redirect output.
 - [ ] `P1-BRIDGE-2` `DaemonClient`: connect, send `hello` with stored cursors, read lines on
       a dedicated thread, reconnect with backoff.
 - [ ] `P1-BRIDGE-3` Every incoming line is handed to the server thread with
@@ -153,8 +156,11 @@ events back in chat, and replay after a restart. No entities or screens yet.
 
 ## Things to consider
 
-- A detached child on Windows can still die with the launcher's job object. Test by closing
-  the game from the launcher, not only from the dev environment.
+- A detached child on Windows dies with the launcher if the launcher puts the game in a job
+  object that kills its processes on close. Tested on Windows 11 with a probe process: a
+  plain child survived a normal exit, a force kill and a dev server stop, but died with such
+  a job. A process started through WMI survived the job and had the user's `PATH`. Still to
+  test: closing the game from the real Minecraft launcher.
 - Paths with spaces and non-ASCII characters in the user name, the repo path and prompts.
 - Windows path length: worktree paths under the home directory plus deep repos can exceed
   260 characters. Keep task ids short.

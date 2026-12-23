@@ -2,7 +2,7 @@
 
 Base package: `io.github.watsonjph.vibecraft`. A module is one package with one job. The
 "may import" column is the whole allowed list besides the JDK; anything else is a design
-change, so raise it before doing it.
+change, so raise it before doing it. Every daemon module may also use Gson.
 
 ## Daemon modules (`src/main/java/.../daemon/`, plain Java, no Minecraft)
 
